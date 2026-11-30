@@ -17,17 +17,19 @@ body = """
     {{ message | trim }}
 {% endif %}\
 {% set project = get_env(name="PROJECT", default="") %}\
-{% if project %}\
-    {% set_global selected = commits | filter(attribute="scope", value=project) %}\
-{% else %}\
-    {% set_global selected = commits %}\
-{% endif %}\
+{% set_global selected = [] %}\
+{% for c in commits %}\
+    {% if not project or not c.scope or c.scope == project %}\
+        {% set_global selected = selected | concat(with=c) %}\
+    {% endif %}\
+{% endfor %}\
 {% for entry in selected | commit_groups(groups=commit_parsers_groups) %}
     ### {{ entry.group | striptags | trim | upper_first }}
     {% for commit in entry.commits %}
-        - {% if commit.scope %}*({{ commit.scope }})* {% endif %}\
+        - {% if remote.github.owner %}([{{ commit.id | truncate(length=7, end="") }}](https://github.com/{{ remote.github.owner }}/{{ remote.github.repo }}/commit/{{ commit.id }})) {% else %}({{ commit.id | truncate(length=7, end="") }}) {% endif %}\
+            {% if not commit.scope %}_(common)_ {% endif %}\
             {% if commit.breaking %}[**breaking**] {% endif %}\
-            {{ commit.message | upper_first }} - by {{ commit.author.name }}\
+            {{ commit.message | upper_first }} - by {% if commit.remote.username %}@{{ commit.remote.username }}{% else %}{{ commit.author.name }}{% endif %}\
             {% if commit.body %}
 {{ commit.body | trim | indent(prefix="  ", first=true) }}
             {% endif %}\
@@ -81,7 +83,6 @@ commit_parsers = [
     { message = "^refactor", group = "<!-- 2 -->🚜 Refactor" },
     { message = "^style", group = "<!-- 5 -->🎨 Styling" },
     { message = "^test", group = "<!-- 6 -->🧪 Testing" },
-    { message = "^Testing", group = "<!-- 6 -->🧪 Testing" },
     { message = "^chore\\(release\\): prepare for", skip = true },
     { message = "^chore\\(deps.*\\)", skip = true },
     { message = "^chore\\(pr\\)", skip = true },
