@@ -1,7 +1,6 @@
 # git-cliff ~ configuration file
 # https://git-cliff.org/docs/configuration
 
-
 [changelog]
 # Used by `--prepend` to remove the previous header.
 header_marker = "<!-- git-cliff: end of header -->"
@@ -28,11 +27,13 @@ body = """
     {% for commit in entry.commits %}
         - {% if remote.github.owner %}([{{ commit.id | truncate(length=7, end="") }}](https://github.com/{{ remote.github.owner }}/{{ remote.github.repo }}/commit/{{ commit.id }})) {% else %}({{ commit.id | truncate(length=7, end="") }}) {% endif %}\
             {% if not commit.scope %}_(common)_ {% endif %}\
-            {% if commit.breaking %}[**breaking**] {% endif %}\
+            {% if commit.breaking %}[**BREAKING**] {% endif %}\
             {{ commit.message | upper_first }} - by {% if commit.remote.username %}@{{ commit.remote.username }}{% else %}{{ commit.author.name }}{% endif %}\
             {% if commit.body %}
 {{ commit.body | trim | indent(prefix="  ", first=true) }}
             {% endif %}\
+            {% if commit.breaking_description %}
+  **BREAKING:** {{ commit.breaking_description | trim }}{% endif %}\
     {% endfor %}
 {% endfor %}
 """
@@ -77,21 +78,39 @@ protect_breaking_commits = false
 commit_parsers = [
     { message = "^Feat", group = "<!-- 0 -->🚀 Features" },
     { message = "^feat", group = "<!-- 0 -->🚀 Features" },
+    { message = "^Fix", group = "<!-- 1 -->🐛 Bug Fixes" },
     { message = "^fix", group = "<!-- 1 -->🐛 Bug Fixes" },
+    { message = "^Doc", group = "<!-- 3 -->📚 Documentation" },
     { message = "^doc", group = "<!-- 3 -->📚 Documentation" },
+    { message = "^Perf", group = "<!-- 4 -->⚡ Performance" },
     { message = "^perf", group = "<!-- 4 -->⚡ Performance" },
+    { message = "^Refactor", group = "<!-- 2 -->🚜 Refactor" },
     { message = "^refactor", group = "<!-- 2 -->🚜 Refactor" },
+    { message = "^Style", group = "<!-- 5 -->🎨 Styling" },
     { message = "^style", group = "<!-- 5 -->🎨 Styling" },
+    { message = "^Test", group = "<!-- 6 -->🧪 Testing" },
     { message = "^test", group = "<!-- 6 -->🧪 Testing" },
+    { message = "^Testing", group = "<!-- 6 -->🧪 Testing" },
+    { message = "^testing", group = "<!-- 6 -->🧪 Testing" },
+    { message = "^Chore\\(release\\): prepare for", skip = true },
     { message = "^chore\\(release\\): prepare for", skip = true },
+    { message = "^Chore\\(deps.*\\)", skip = true },
     { message = "^chore\\(deps.*\\)", skip = true },
+    { message = "^Chore\\(pr\\)", skip = true },
     { message = "^chore\\(pr\\)", skip = true },
+    { message = "^Chore\\(pull\\)", skip = true },
     { message = "^chore\\(pull\\)", skip = true },
+    { message = "^Chore", group = "<!-- 7 -->⚙️ Miscellaneous Tasks" },
     { message = "^chore", group = "<!-- 7 -->⚙️ Miscellaneous Tasks" },
+    { message = "^CI", group = "<!-- 7 -->🤖 Continuous Integration" },
     { message = "^ci", group = "<!-- 7 -->🤖 Continuous Integration" },
+    { body = ".*Security", group = "<!-- 8 -->🛡️ Security" },
     { body = ".*security", group = "<!-- 8 -->🛡️ Security" },
+    { message = "^Revert", group = "<!-- 9 -->◀️ Revert" },
     { message = "^revert", group = "<!-- 9 -->◀️ Revert" },
+    { message = "^Exp", skip = true },
     { message = "^exp", skip = true },
+    { message = "^Misc", group = "<!-- 6 -->🤪 Miscellaneous" },
     { message = "^misc", group = "<!-- 6 -->🤪 Miscellaneous" },
     { message = ".*", group = "<!-- 10 -->💼 Other" },
 ]
